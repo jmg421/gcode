@@ -1,4 +1,11 @@
-"""Generate G-code for a helical spring/coil for Bambu Lab P1S."""
+"""
+helix_spring.py
+───────────────
+Generate G-code for a helical spring/coil for Bambu Lab P1S.
+
+Authors : John Muirhead-Gould, John Finizio
+License : MIT
+"""
 import math
 import sys
 sys.path.insert(0, sys.path[0])
@@ -50,7 +57,7 @@ def generate():
 
 if __name__ == "__main__":
     gcode = generate()
-    out = "../output/helix_spring.gcode"
+    out = str(__import__("pathlib").Path(__file__).parent.parent / "output" / "helix_spring.gcode")
     with open(out, "w") as f:
         f.write(gcode)
     print(f"Written {out} ({gcode.count(chr(10))+1} lines)")

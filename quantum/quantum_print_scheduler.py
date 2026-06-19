@@ -1,16 +1,22 @@
 """
 quantum_print_scheduler.py
 ──────────────────────────
-QuEra Aquila MIS problem: given John Finizio's 4 parametric G-code print objects,
-find the optimal independent set — i.e. which prints to run in a single unattended
-session without conflicts (bed space, filament, time budget).
+Session optimizer for John Finizio's four parametric print objects.
 
-Each node = one printable object.
-Edges = conflicts:
-  - Two prints conflict if their combined print time exceeds the time budget OR
-    if they physically collide on the 256×256 mm P1S bed.
+Given a set of candidate prints, each with an estimated time, bed footprint,
+and aesthetic value, this module constructs a conflict graph and solves for
+the maximum-weight independent set — the optimal subset of objects that can
+be printed together in a single unattended session without time or space conflicts.
 
-Weighted by "value" (aesthetic complexity + user priority).
+The conflict graph encodes two types of incompatibility:
+  - Time conflict  : combined print time exceeds session budget
+  - Space conflict : footprints cannot coexist on the 256×256 mm P1S bed
+
+The solver selects the highest-value non-conflicting subset. Results feed
+directly into sessions/finizio_session.py.
+
+Authors : John Muirhead-Gould, John Finizio
+License : MIT
 """
 
 import numpy as np

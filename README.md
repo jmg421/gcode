@@ -1,68 +1,126 @@
 # gcode
 
-Procedural G-code generators that produce printable objects directly from math — no STL or slicer required. Targets the **Bambu Lab P1S** but should work on any Marlin-compatible printer with minor tweaks.
+**John Muirhead-Gould · John Finizio**  
+*June 2026*
+
+---
+
+Parametric G-code generators for the Bambu Lab P1S, and an optimizer that determines
+the ideal combination of objects for a single unattended print session.
+
+Four objects. One bed. One question: which prints belong together?
+
+---
 
 ## Objects
 
-| Generator | Description | Approx Size |
-|-----------|-------------|-------------|
-| `dodecahedron.py` | Regular dodecahedron (12 pentagonal faces) via cross-sectional slicing | 50mm radius |
-| `twisted_vase.py` | Hexagonal vase with continuous twist from base to top | 50mm × 80mm tall |
-| `helix_spring.py` | Helical coil/spring — continuous spiral extrusion | 30mm × 60mm tall |
-| `torus.py` | Torus (donut) via concentric ring slicing | 56mm × 16mm tall |
+Each generator produces a complete, print-ready `.gcode` file for the P1S.
+All objects are parametric — radius, height, twist, turns, and layer geometry
+are tunable at the top of each file.
+
+| Object | Generator | Description |
+|--------|-----------|-------------|
+| Dodecahedron | `generators/dodecahedron.py` | Vase-mode cross-section of a regular dodecahedron. Layer slices are computed from the true 3D convex hull. |
+| Twisted Vase | `generators/twisted_vase.py` | Hexagonal vase with a full 90° twist over 80mm of height. |
+| Helix Spring | `generators/helix_spring.py` | Continuous helical coil — 8 turns over 60mm, printed as a single extrusion path. |
+| Torus | `generators/torus.py` | Mathematically precise torus, sliced layer by layer from the tube cross-section. |
+
+---
+
+## Session Optimization
+
+Printing all four objects together is not always feasible. Each object has a print time,
+a bed footprint, and a value — and pairs of objects can conflict either because they run
+over the session time budget or because their footprints compete for bed space.
+
+`quantum/quantum_print_scheduler.py` constructs the conflict graph over all four candidates
+and solves for the maximum-weight independent set: the highest-value subset of objects
+that can coexist in a single session.
+
+For John Finizio's session, the optimizer evaluated all candidate combinations and
+selected **helix_spring + torus** — the pair that maximizes aesthetic value within the
+120-minute unattended session budget, with clean spatial separation on the bed.
+
+How it arrives at that answer is left as an exercise for the reader.
+
+---
+
+## Finizio Session
+
+`sessions/finizio_session.py` implements the optimizer's recommendation in a single
+combined G-code file:
+
+- **Helix spring** — positioned in the left quadrant at (90, 128)
+- **Torus** — positioned in the right quadrant at (166, 128)
+- **Estimated print time** — ~100 minutes
+- **Output** — `output/finizio_session.gcode`
+
+---
 
 ## Usage
 
-Generate all G-code files:
-
 ```bash
+# Generate all individual objects
+make generators
+
+# Build session files
+make sessions
+
+# Everything
 make
+
+# Clean outputs
+make clean
 ```
 
-Or run a single generator:
+Or run any generator directly:
 
 ```bash
-cd generators
-python3 twisted_vase.py
+python3 generators/twisted_vase.py
+python3 sessions/finizio_session.py
 ```
 
-Output goes to `output/`.
+---
 
-## Structure
+## Hardware
+
+All G-code targets the **Bambu Lab P1S** with the following defaults (set in `generators/utils.py`):
+
+| Parameter | Value |
+|-----------|-------|
+| Bed | 256 × 256 mm |
+| Nozzle diameter | 0.4 mm |
+| Layer height | 0.2 mm |
+| Filament diameter | 1.75 mm |
+| Extrusion width | 0.45 mm |
+| Bed temp | 60 °C |
+| Nozzle temp | 220 °C |
+| Print speed | 60 mm/s |
+| Travel speed | 150 mm/s |
+
+---
+
+## Repository Structure
 
 ```
-generators/     Python scripts that produce G-code
-  utils.py      Shared module (start/end sequences, extrusion math, helpers)
-output/         Generated .gcode files (gitignored except examples)
-Makefile        Build script
+gcode/
+  generators/        # Parametric G-code generators (one per object)
+    utils.py         # Shared P1S utilities and G-code primitives
+    dodecahedron.py
+    twisted_vase.py
+    helix_spring.py
+    torus.py
+  sessions/          # Multi-object combined session files
+    finizio_session.py
+  quantum/           # Session conflict solver
+    quantum_print_scheduler.py
+  output/            # Generated .gcode files (git-ignored)
+  Makefile
+  LICENSE
 ```
 
-## Printer Settings
-
-Defaults (configured in `generators/utils.py`):
-
-- **Printer:** Bambu Lab P1S (256×256mm bed)
-- **Nozzle:** 0.4mm
-- **Layer height:** 0.2mm
-- **Filament:** 1.75mm PLA
-- **Nozzle temp:** 220°C
-- **Bed temp:** 60°C
-- **Print speed:** 60 mm/s
-
-## Requirements
-
-Python 3.6+ (standard library only, no dependencies).
-
-## Notes
-
-These generators produce vase-mode / outline-only prints. They demonstrate that interesting geometry can be expressed as pure math → G-code without a 3D modeling or slicing step. Not meant for structural parts — they're single-wall art pieces.
-
-## Quantum Print Scheduler
-
-`quantum_print_scheduler.py` solves the session-planning problem (which prints to run together)
-as a Maximum Weight Independent Set on **QuEra Aquila**. See [QUANTUM_SCHEDULER.md](QUANTUM_SCHEDULER.md)
-for the full Hamiltonian breakdown, encoding scheme, and pulse schedule.
+---
 
 ## License
 
-MIT
+MIT © 2026 John Muirhead-Gould and John Finizio

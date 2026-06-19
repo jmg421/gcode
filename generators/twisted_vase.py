@@ -1,4 +1,11 @@
-"""Generate G-code for a twisted polygon vase for Bambu Lab P1S."""
+"""
+twisted_vase.py
+───────────────
+Generate G-code for a twisted polygon vase for Bambu Lab P1S.
+
+Authors : John Muirhead-Gould, John Finizio
+License : MIT
+"""
 import math
 import sys
 sys.path.insert(0, sys.path[0])
@@ -53,7 +60,7 @@ def generate():
 
 if __name__ == "__main__":
     gcode = generate()
-    out = "../output/twisted_vase.gcode"
+    out = str(__import__("pathlib").Path(__file__).parent.parent / "output" / "twisted_vase.gcode")
     with open(out, "w") as f:
         f.write(gcode)
     print(f"Written {out} ({gcode.count(chr(10))+1} lines)")

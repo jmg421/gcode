@@ -1,4 +1,11 @@
-"""Shared utilities for G-code generation targeting Bambu Lab P1S."""
+"""
+utils.py
+────────
+Shared utilities for G-code generation targeting Bambu Lab P1S.
+
+Authors : John Muirhead-Gould, John Finizio
+License : MIT
+"""
 import math
 
 # --- Default P1S settings ---
