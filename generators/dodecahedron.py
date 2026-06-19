@@ -170,7 +170,7 @@ def generate_gcode():
 
 if __name__ == "__main__":
     gcode = generate_gcode()
-    out_path = "dodecahedron.gcode"
+    out_path = "../output/dodecahedron.gcode"
     with open(out_path, "w") as f:
         f.write(gcode)
     print(f"Written {out_path} ({gcode.count(chr(10))+1} lines)")
