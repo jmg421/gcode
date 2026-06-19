@@ -57,6 +57,12 @@ Python 3.6+ (standard library only, no dependencies).
 
 These generators produce vase-mode / outline-only prints. They demonstrate that interesting geometry can be expressed as pure math → G-code without a 3D modeling or slicing step. Not meant for structural parts — they're single-wall art pieces.
 
+## Quantum Print Scheduler
+
+`quantum_print_scheduler.py` solves the session-planning problem (which prints to run together)
+as a Maximum Weight Independent Set on **QuEra Aquila**. See [QUANTUM_SCHEDULER.md](QUANTUM_SCHEDULER.md)
+for the full Hamiltonian breakdown, encoding scheme, and pulse schedule.
+
 ## License
 
 MIT
